@@ -1,0 +1,10 @@
+# Worker profile: consumes from the queue, does NOT run an HTTP server.
+# web-application-type: none tells Spring Boot to skip the embedded Tomcat entirely.
+spring:
+  main:
+    web-application-type: none
+
+# Flyway runs on every startup — workers would also run migrations unless we stop them.
+# Only the API should run migrations; workers just need the schema to already exist.
+  flyway:
+    enabled: false

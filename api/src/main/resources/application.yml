@@ -1,0 +1,67 @@
+spring:
+  application:
+    name: vidstream-api
+
+  threads:
+    virtual:
+      enabled: true   # Java 21 virtual threads for all incoming HTTP requests
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:vidstream}
+    username: ${DB_USER:vidstream}
+    password: ${DB_PASSWORD:vidstream}
+    hikari:
+      maximum-pool-size: 10
+
+  jpa:
+    hibernate:
+      ddl-auto: validate   # Flyway manages the schema — Hibernate only validates it
+    show-sql: false
+    open-in-view: false    # don't hold DB connections open during HTTP response rendering
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+  rabbitmq:
+    host:     ${RABBITMQ_HOST:localhost}
+    port:     ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:vidstream}
+    password: ${RABBITMQ_PASS:vidstream}
+    listener:
+      simple:
+        prefetch: 1                    # each worker processes one job at a time
+        default-requeue-rejected: false # don't loop forever — let retry interceptor decide
+
+  servlet:
+    multipart:
+      max-file-size: 2GB        # default is 1MB — way too small for video files
+      max-request-size: 2GB
+
+management:
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include: health, info, metrics, prometheus   # prometheus endpoint for scraping
+  endpoint:
+    health:
+      show-details: always
+
+server:
+  port: 8080
+
+minio:
+  endpoint:   http://${MINIO_HOST:localhost}:${MINIO_PORT:9000}
+  access-key: ${MINIO_ACCESS_KEY:vidstream}
+  secret-key: ${MINIO_SECRET_KEY:vidstream123}
+  bucket:     ${MINIO_BUCKET:vidstream}
+
+jwt:
+  secret: ${JWT_SECRET:d3f4g5h6j7k8l9m0n1o2p3q4r5s6t7u8v9w0x1y2z3a4b5c6d7e8f9g0h1i2j3k4}
+  expiry-hours: 24

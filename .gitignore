@@ -1,0 +1,23 @@
+# Gradle
+api/build/
+api/.gradle/
+api/gradle/wrapper/gradle-wrapper.jar
+api/HELP.md
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker volumes / local runtime state
+nginx_cache/
+
+# Secrets / env overrides (never commit)
+.env
+*.env.local

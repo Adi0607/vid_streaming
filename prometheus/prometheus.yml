@@ -1,0 +1,15 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'vidstream-api'
+    metrics_path: '/prometheus'   # Spring Actuator exposes Prometheus format here
+    static_configs:
+      - targets: ['api:8080']
+
+  # NOTE: workers run with web-application-type=none, so they expose no HTTP metrics
+  # endpoint and cannot be scraped here. To observe worker/transcoding metrics, give the
+  # worker profile a dedicated Actuator management port (management.server.port) — tracked
+  # as a Stage 3 follow-up. Scraping a non-existent worker:8080 only produced a permanently
+  # red target, so it has been removed.

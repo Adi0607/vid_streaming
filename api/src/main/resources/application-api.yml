@@ -1,0 +1,3 @@
+# API profile: serves HTTP requests only.
+# TranscodeWorker is @Profile("worker") so it is never instantiated here.
+# No additional overrides needed — the base application.yml handles everything else.

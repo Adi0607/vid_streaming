@@ -1,0 +1,149 @@
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB:       vidstream
+      POSTGRES_USER:     vidstream
+      POSTGRES_PASSWORD: vidstream
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vidstream"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: vidstream
+      RABBITMQ_DEFAULT_PASS: vidstream
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER:     vidstream
+      MINIO_ROOT_PASSWORD: vidstream123
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - nginx_cache:/var/cache/nginx    # persistent cache volume
+    depends_on:
+      - api
+      - minio
+
+  api:
+    build: ./api
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: api
+      DB_HOST:          postgres
+      DB_PORT:          5432
+      DB_NAME:          vidstream
+      DB_USER:          vidstream
+      DB_PASSWORD:      vidstream
+      REDIS_HOST:       redis
+      REDIS_PORT:       6379
+      RABBITMQ_HOST:    rabbitmq
+      RABBITMQ_PORT:    5672
+      RABBITMQ_USER:    vidstream
+      RABBITMQ_PASS:    vidstream
+      MINIO_HOST:       minio
+      MINIO_PORT:       9000
+      MINIO_ACCESS_KEY: vidstream
+      MINIO_SECRET_KEY: vidstream123
+      JWT_SECRET:       d3f4g5h6j7k8l9m0n1o2p3q4r5s6t7u8v9w0x1y2z3a4b5c6d7e8f9g0h1i2j3k4
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  worker:
+    build: ./api
+    environment:
+      SPRING_PROFILES_ACTIVE: worker
+      DB_HOST:          postgres
+      DB_PORT:          5432
+      DB_NAME:          vidstream
+      DB_USER:          vidstream
+      DB_PASSWORD:      vidstream
+      REDIS_HOST:       redis
+      REDIS_PORT:       6379
+      RABBITMQ_HOST:    rabbitmq
+      RABBITMQ_PORT:    5672
+      RABBITMQ_USER:    vidstream
+      RABBITMQ_PASS:    vidstream
+      MINIO_HOST:       minio
+      MINIO_PORT:       9000
+      MINIO_ACCESS_KEY: vidstream
+      MINIO_SECRET_KEY: vidstream123
+      JWT_SECRET:       d3f4g5h6j7k8l9m0n1o2p3q4r5s6t7u8v9w0x1y2z3a4b5c6d7e8f9g0h1i2j3k4
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.retention.time=7d'
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP:     "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+
+volumes:
+  postgres_data:
+  minio_data:
+  nginx_cache:
+  grafana_data:

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>VidStream</title>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <style>
+        body  { background: #111; color: #eee; font-family: sans-serif;
+                display: flex; flex-direction: column; align-items: center; padding: 40px; }
+        video { width: 100%; max-width: 900px; background: #000; border-radius: 4px; }
+        h2    { margin-bottom: 8px; }
+        #meta { color: #888; font-size: 13px; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <video id="player" controls></video>
+    <h2 id="title">Loading...</h2>
+    <div id="meta"></div>
+
+    <script>
+        const id = new URLSearchParams(window.location.search).get('id');
+        if (!id) { document.getElementById('title').textContent = 'No video ID in URL'; }
+
+        fetch(`/api/videos/${id}`)
+            .then(r => r.json())
+            .then(video => {
+                document.getElementById('title').textContent = video.title;
+                document.getElementById('meta').textContent  = `Status: ${video.status}`;
+
+                if (video.status !== 'READY') return;
+
+                const el = document.getElementById('player');
+
+                if (Hls.isSupported()) {
+                    // Chrome, Firefox, Edge — use HLS.js
+                    const hls = new Hls();
+                    hls.loadSource(video.hlsUrl);
+                    hls.attachMedia(el);
+                    hls.on(Hls.Events.MANIFEST_PARSED, () => el.play());
+                } else if (el.canPlayType('application/vnd.apple.mpegurl')) {
+                    // Safari has native HLS — no library needed
+                    el.src = video.hlsUrl;
+                    el.play();
+                }
+            })
+            .catch(e => {
+                document.getElementById('title').textContent = 'Error loading video';
+                console.error(e);
+            });
+    </script>
+</body>
+</html>
