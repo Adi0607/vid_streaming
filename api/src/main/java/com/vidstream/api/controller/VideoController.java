@@ -4,6 +4,7 @@ import com.vidstream.api.dto.VideoResponse;
 import com.vidstream.api.dto.VideoUploadResponse;
 import com.vidstream.api.service.VideoService;
 import org.springframework.http.MediaType;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -11,6 +12,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.UUID;
 
+@Profile("api")   // worker runs no API surface — only Actuator
 @RestController
 @RequestMapping("/api/videos")
 public class VideoController {

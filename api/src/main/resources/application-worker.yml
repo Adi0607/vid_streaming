@@ -1,9 +1,11 @@
-# Worker profile: consumes from the queue, does NOT run an HTTP server.
-# web-application-type: none tells Spring Boot to skip the embedded Tomcat entirely.
-spring:
-  main:
-    web-application-type: none
+# Worker profile: consumes from the queue. It runs an HTTP server, but ONLY so that
+# Actuator can expose /prometheus — the REST controllers are @Profile("api") and are
+# never instantiated here, so the worker has no API surface. The port is not published
+# to the host in docker-compose; only Prometheus reaches it, over the compose network.
+server:
+  port: 8081
 
+spring:
 # Flyway runs on every startup — workers would also run migrations unless we stop them.
 # Only the API should run migrations; workers just need the schema to already exist.
   flyway:

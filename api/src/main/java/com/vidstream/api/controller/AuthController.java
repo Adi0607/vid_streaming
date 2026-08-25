@@ -3,9 +3,11 @@ package com.vidstream.api.controller;
 import com.vidstream.api.dto.AuthRequest;
 import com.vidstream.api.dto.AuthResponse;
 import com.vidstream.api.service.UserService;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+@Profile("api")   // worker runs no API surface — only Actuator
 @RestController
 @RequestMapping("/auth")
 public class AuthController {

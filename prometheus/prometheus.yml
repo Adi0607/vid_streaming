@@ -8,8 +8,15 @@ scrape_configs:
     static_configs:
       - targets: ['api:8080']
 
-  # NOTE: workers run with web-application-type=none, so they expose no HTTP metrics
-  # endpoint and cannot be scraped here. To observe worker/transcoding metrics, give the
-  # worker profile a dedicated Actuator management port (management.server.port) — tracked
-  # as a Stage 3 follow-up. Scraping a non-existent worker:8080 only produced a permanently
-  # red target, so it has been removed.
+  # Workers run an HTTP server solely for Actuator (application-worker.yml sets
+  # server.port 8081; the REST controllers are @Profile("api") so the worker has no
+  # API surface). DNS service discovery is used instead of a static target because
+  # `docker compose up --scale worker=N` gives every replica its own IP behind the
+  # same "worker" DNS name — a static target would only ever scrape whichever one
+  # DNS happened to return.
+  - job_name: 'vidstream-worker'
+    metrics_path: '/prometheus'
+    dns_sd_configs:
+      - names: ['worker']
+        type: A
+        port: 8081
