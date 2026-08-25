@@ -21,3 +21,6 @@ nginx_cache/
 # Secrets / env overrides (never commit)
 .env
 *.env.local
+
+# Test video fixtures (large binaries — supply your own, see README)
+*.mp4

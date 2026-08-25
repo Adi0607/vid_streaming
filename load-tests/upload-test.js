@@ -41,7 +41,7 @@ export default function () {
   // Upload (use a small test file if available)
   const uploadRes = http.post(`${BASE_URL}/api/videos/upload`, {
     title: `Load Test ${__VU}`,
-    file:  http.file(open('../try_run1.mp4', 'b'), 'try_run1.mp4', 'video/mp4'),
+    file:  http.file(open('../test_run.mp4', 'b'), 'test_run.mp4', 'video/mp4'),
   }, { headers: { Authorization: `Bearer ${token}` } });
 
   check(uploadRes, { 'upload accepted': r => r.status === 200 });
