@@ -24,5 +24,3 @@ nginx_cache/
 
 # Test video fixtures (large binaries — supply your own, see README)
 *.mp4
-
-# Working notes — kept local, deliberately not tracked
